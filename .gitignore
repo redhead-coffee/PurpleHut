@@ -27,3 +27,6 @@ pnpm-debug.log*
 # OS files
 .DS_Store
 Thumbs.db
+
+# Ignore all backup files in all folders
+*.bak
