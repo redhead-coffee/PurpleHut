@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import Papa from "papaparse";
+import PDFMerger from "@/components/tools/pdf/pdf-merger";
 import { ArrowLeft, Copy, Download, FileUp, Sparkles, WandSparkles } from "lucide-react";
 import { tools } from "@/lib/tools";
 
@@ -84,6 +85,7 @@ export default function ToolWorkspace({ slug }: Props) {
 
   const ready = tool.status === "ready";
   const isCsv = slug === "csv-analyzer";
+  const isPdfMerger = slug === "pdf-tools";
   const placeholder: Record<string, string> = {
     "json-formatter": '{ "project": "PurpleHut", "version": 1 }',
     "base64": "Type or paste text here...",
@@ -101,8 +103,18 @@ export default function ToolWorkspace({ slug }: Props) {
         <p className="mt-3 text-sm text-slate-400">{tool.description}</p>
       </div>
 
-      {!ready ? <div className="rounded-2xl border border-violet-400/20 bg-violet-500/5 p-8"><Sparkles className="mb-3 text-violet-300"/><h2 className="font-semibold">Coming in a future module</h2><p className="mt-2 text-sm text-slate-400">This utility is in the PurpleHut roadmap. The registry and routing are already ready for it.</p></div> :
-      <div className="grid gap-5 lg:grid-cols-2">
+      {!ready && !isPdfMerger ? (
+  <div className="rounded-2xl border border-violet-400/20 bg-violet-500/5 p-8">
+    <Sparkles className="mb-3 text-violet-300"/>
+    <h2 className="font-semibold">Coming in a future module</h2>
+    <p className="mt-2 text-sm text-slate-400">
+      This utility is in the PurpleHut roadmap. The registry and routing are already ready for it.
+    </p>
+  </div>
+    ) : isPdfMerger ? (
+        <PDFMerger />
+    ) : 
+       <div className="grid gap-5 lg:grid-cols-2">
         <section className="rounded-2xl border border-white/10 bg-white/[.025] p-5">
           <div className="mb-4 flex items-center justify-between"><h2 className="text-sm font-semibold">Input</h2><span className="text-[10px] text-emerald-400">LOCAL PROCESSING</span></div>
           {isCsv ? <label className="flex min-h-56 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-violet-400/30 bg-violet-500/[.04] p-6 text-center hover:bg-violet-500/[.08]"><FileUp size={28} className="mb-3 text-violet-300"/><span className="text-sm font-medium">Choose a CSV file</span><span className="mt-1 text-xs text-slate-500">File is read in your browser</span><input type="file" accept=".csv,text/csv" className="hidden" onChange={e => e.target.files?.[0] && void handleCsv(e.target.files[0])}/></label> :
@@ -117,7 +129,9 @@ export default function ToolWorkspace({ slug }: Props) {
           <pre className="min-h-56 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-[#100d18] p-4 font-mono text-xs leading-6 text-slate-300">{output || <span className="text-slate-600">Your result will appear here...</span>}</pre>
         </section>
       </div>}
-      <p className="mt-6 text-xs text-slate-600">Privacy: this starter tool runs in your browser. It does not upload your input to a PurpleHut server.</p>
+      <p className="mt-6 text-xs text-slate-600">
+        Privacy: this starter tool runs in your browser. It does not upload your input to a PurpleHut server.
+      </p>
     </main>
   );
 }
