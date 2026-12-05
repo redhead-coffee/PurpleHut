@@ -94,44 +94,168 @@ export default function ToolWorkspace({ slug }: Props) {
     "hash-generator": "PurpleHut"
   };
 
-  return (
-    <main className="mx-auto min-h-screen max-w-5xl px-5 py-8 sm:px-8">
-      <Link href="/" className="mb-10 inline-flex items-center gap-2 text-sm text-slate-400 transition hover:text-white"><ArrowLeft size={16}/> All tools</Link>
-      <div className="mb-8">
-        <div className="mb-2 text-xs uppercase tracking-[.2em] text-violet-300">{tool.category} / Utility</div>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{tool.name}</h1>
-        <p className="mt-3 text-sm text-slate-400">{tool.description}</p>
-      </div>
+return (
+  <main className="mx-auto min-h-screen max-w-5xl px-5 py-8 sm:px-8">
+    <Link
+      href="/"
+      className="mb-10 inline-flex items-center gap-2 text-sm text-slate-400 transition hover:text-white"
+    >
+      <ArrowLeft size={16} /> All tools
+    </Link>
 
-      {!ready && !isPdfMerger ? (
-  <div className="rounded-2xl border border-violet-400/20 bg-violet-500/5 p-8">
-    <Sparkles className="mb-3 text-violet-300"/>
-    <h2 className="font-semibold">Coming in a future module</h2>
-    <p className="mt-2 text-sm text-slate-400">
-      This utility is in the PurpleHut roadmap. The registry and routing are already ready for it.
-    </p>
-  </div>
+    <div className="mb-8">
+      <div className="mb-2 text-xs uppercase tracking-[.2em] text-violet-300">
+        {tool.category} / Utility
+      </div>
+      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+        {tool.name}
+      </h1>
+      <p className="mt-3 text-sm text-slate-400">{tool.description}</p>
+    </div>
+
+    {!ready && !isPdfMerger ? (
+      <div className="rounded-2xl border border-violet-400/20 bg-violet-500/5 p-8">
+        <Sparkles className="mb-3 text-violet-300" />
+        <h2 className="font-semibold">Coming in a future module</h2>
+        <p className="mt-2 text-sm text-slate-400">
+          This utility is in the PurpleHut roadmap. The registry and routing
+          are already ready for it.
+        </p>
+      </div>
     ) : isPdfMerger ? (
-        <PDFMerger />
-    ) : 
-       <div className="grid gap-5 lg:grid-cols-2">
+      <PDFMerger />
+    ) : (
+      <div className="grid gap-5 lg:grid-cols-2">
         <section className="rounded-2xl border border-white/10 bg-white/[.025] p-5">
-          <div className="mb-4 flex items-center justify-between"><h2 className="text-sm font-semibold">Input</h2><span className="text-[10px] text-emerald-400">LOCAL PROCESSING</span></div>
-          {isCsv ? <label className="flex min-h-56 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-violet-400/30 bg-violet-500/[.04] p-6 text-center hover:bg-violet-500/[.08]"><FileUp size={28} className="mb-3 text-violet-300"/><span className="text-sm font-medium">Choose a CSV file</span><span className="mt-1 text-xs text-slate-500">File is read in your browser</span><input type="file" accept=".csv,text/csv" className="hidden" onChange={e => e.target.files?.[0] && void handleCsv(e.target.files[0])}/></label> :
-          <><div className="mb-3">{slug === "base64" && <select id="base64-mode" className="rounded-lg border border-white/10 bg-panel px-3 py-2 text-xs text-slate-200"><option value="encode">Encode</option><option value="decode">Decode</option></select>}</div><textarea value={input} onChange={e => setInput(e.target.value)} placeholder={placeholder[slug] ?? "Enter input..."} className="min-h-56 w-full resize-y rounded-xl border border-white/10 bg-[#100d18] p-4 font-mono text-xs leading-6 text-slate-200 outline-none focus:border-violet-400/40"/></>}
-          {!isCsv && <button onClick={() => void run()} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-violet-500 px-4 py-2.5 text-sm font-semibold transition hover:bg-violet-400"><WandSparkles size={15}/> Run tool</button>}
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-sm font-semibold">Input</h2>
+            <span className="text-[10px] text-emerald-400">
+              LOCAL PROCESSING
+            </span>
+          </div>
+
+          {isCsv ? (
+            <label className="flex min-h-56 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-violet-400/30 bg-violet-500/[.04] p-6 text-center hover:bg-violet-500/[.08]">
+              <FileUp size={28} className="mb-3 text-violet-300" />
+              <span className="text-sm font-medium">Choose a CSV file</span>
+              <span className="mt-1 text-xs text-slate-500">
+                File is read in your browser
+              </span>
+              <input
+                type="file"
+                accept=".csv,text/csv"
+                className="hidden"
+                onChange={(e) =>
+                  e.target.files?.[0] && void handleCsv(e.target.files[0])
+                }
+              />
+            </label>
+          ) : (
+            <>
+              <div className="mb-3">
+                {slug === "base64" && (
+                  <select
+                    id="base64-mode"
+                    className="rounded-lg border border-white/10 bg-panel px-3 py-2 text-xs text-slate-200"
+                  >
+                    <option value="encode">Encode</option>
+                    <option value="decode">Decode</option>
+                  </select>
+                )}
+              </div>
+
+              <textarea
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder={placeholder[slug] ?? "Enter input..."}
+                className="min-h-56 w-full resize-y rounded-xl border border-white/10 bg-[#100d18] p-4 font-mono text-xs leading-6 text-slate-200 outline-none focus:border-violet-400/40"
+              />
+            </>
+          )}
+
+          {!isCsv && (
+            <button
+              onClick={() => void run()}
+              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-violet-500 px-4 py-2.5 text-sm font-semibold transition hover:bg-violet-400"
+            >
+              <WandSparkles size={15} /> Run tool
+            </button>
+          )}
         </section>
+
         <section className="rounded-2xl border border-white/10 bg-white/[.025] p-5">
-          <div className="mb-4 flex items-center justify-between"><h2 className="text-sm font-semibold">Output</h2>{output && <div className="flex gap-2"><button onClick={() => void navigator.clipboard.writeText(output)} className="rounded-lg border border-white/10 p-2 text-slate-400 hover:text-white" title="Copy"><Copy size={15}/></button><button onClick={() => saveText(`${slug}-output.txt`, output)} className="rounded-lg border border-white/10 p-2 text-slate-400 hover:text-white" title="Download"><Download size={15}/></button></div>}</div>
-          {error && <div role="alert" className="mb-3 rounded-lg border border-red-400/20 bg-red-400/5 p-3 text-xs text-red-300">{error}</div>}
-          {csvStats && <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{[["Rows", csvStats.rows], ["Columns", csvStats.columns.length], ["Missing cells", csvStats.missing], ["Duplicate rows", csvStats.duplicates]].map(([label, value]) => <div key={label} className="rounded-xl bg-white/[.04] p-3"><div className="text-lg font-semibold">{value}</div><div className="text-[10px] text-slate-500">{label}</div></div>)}</div>}
-          {csvStats && <div className="mb-3 text-xs text-slate-400">Columns: {csvStats.columns.join(", ") || "None detected"}</div>}
-          <pre className="min-h-56 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-[#100d18] p-4 font-mono text-xs leading-6 text-slate-300">{output || <span className="text-slate-600">Your result will appear here...</span>}</pre>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-sm font-semibold">Output</h2>
+
+            {output && (
+              <div className="flex gap-2">
+                <button
+                  onClick={() => void navigator.clipboard.writeText(output)}
+                  className="rounded-lg border border-white/10 p-2 text-slate-400 hover:text-white"
+                  title="Copy"
+                >
+                  <Copy size={15} />
+                </button>
+
+                <button
+                  onClick={() => saveText(`${slug}-output.txt`, output)}
+                  className="rounded-lg border border-white/10 p-2 text-slate-400 hover:text-white"
+                  title="Download"
+                >
+                  <Download size={15} />
+                </button>
+              </div>
+            )}
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="mb-3 rounded-lg border border-red-400/20 bg-red-400/5 p-3 text-xs text-red-300"
+            >
+              {error}
+            </div>
+          )}
+
+          {csvStats && (
+            <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {[
+                ["Rows", csvStats.rows],
+                ["Columns", csvStats.columns.length],
+                ["Missing cells", csvStats.missing],
+                ["Duplicate rows", csvStats.duplicates],
+              ].map(([label, value]) => (
+                <div key={label} className="rounded-xl bg-white/[.04] p-3">
+                  <div className="text-lg font-semibold">{value}</div>
+                  <div className="text-[10px] text-slate-500">{label}</div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {csvStats && (
+            <div className="mb-3 text-xs text-slate-400">
+              Columns: {csvStats.columns.join(", ") || "None detected"}
+            </div>
+          )}
+
+          <pre className="min-h-56 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-[#100d18] p-4 font-mono text-xs leading-6 text-slate-300">
+            {output || (
+              <span className="text-slate-600">
+                Your result will appear here...
+              </span>
+            )}
+          </pre>
         </section>
-      </div>}
+      </div>
+    )}
+
+    {!isPdfMerger && (
       <p className="mt-6 text-xs text-slate-600">
-        Privacy: this starter tool runs in your browser. It does not upload your input to a PurpleHut server.
+        Privacy: this starter tool runs in your browser. It does not upload
+        your input to a PurpleHut server.
       </p>
-    </main>
-  );
+    )}
+  </main>
+);
 }

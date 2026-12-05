@@ -74,7 +74,7 @@ export const tools: ToolDefinition[] = [
     description: "Merge, split, organize and inspect PDF documents.",
     category: "PDF & Documents",
     tags: ["pdf", "document", "merge", "split"],
-    status: "planned",
+    status: "ready",
   },
 
   // Image & Media

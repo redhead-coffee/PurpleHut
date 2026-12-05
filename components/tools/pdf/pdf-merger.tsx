@@ -42,10 +42,10 @@ export default function PDFMerger() {
     }
 
     const newFiles = valid.map((file) => ({
-      id: crypto.randomUUID(),
-      file,
+        id: `${file.name}-${file.size}-${file.lastModified}-${Math.random().toString(36).slice(2)}`,
+        file,
     }));
-
+    
     setFiles((current) => [...current, ...newFiles]);
     setSuccess("");
   }
