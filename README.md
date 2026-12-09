@@ -2,6 +2,8 @@
 
 **A smarter workspace for everyday digital tasks.**
 
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/redhead-coffee/PurpleHut)
+
 PurpleHut is a hybrid, local-first digital utility platform designed to make everyday tasks simpler, faster, and more accessible. From document processing and developer utilities to data analysis and AI-powered tools, PurpleHut brings useful digital workflows together in one workspace.
 
 Built with a focus on accessibility, privacy, and practical utility, PurpleHut aims to reduce the need for multiple specialized applications.
@@ -270,3 +272,4 @@ If you would like to contribute:
 4. Submit a Pull Request with a clear description of the changes.
 
 Please keep contributions modular, maintainable, and consistent with the project's privacy-conscious architecture.
+
