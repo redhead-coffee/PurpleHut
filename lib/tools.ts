@@ -77,6 +77,15 @@ export const tools: ToolDefinition[] = [
     status: "ready",
   },
 
+  {
+  slug: "image-to-pdf",
+  name: "Image to PDF",
+  description: "Convert and combine multiple images into a single PDF document.",
+  category: "PDF & Documents",
+  tags: ["image", "jpg", "jpeg", "png", "pdf", "convert"],
+  status: "ready"
+},
+
   // Image & Media
   {
     slug: "image-tools",
