@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Plus,
   Trash2,
@@ -83,6 +83,124 @@ export default function AIResumeAssistant() {
   const [resume, setResume] = useState<ResumeData>(initialData);
   const [saved, setSaved] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const resumeContentRef = useRef<HTMLDivElement>(null);
+
+const exportResumePDF = async () => {
+  if (!resumeContentRef.current) return;
+
+  const printWindow = window.open("", "_blank", "width=900,height=700");
+
+  if (!printWindow) {
+    alert("Please allow pop-ups to export your resume.");
+    return;
+  }
+
+  const printDocument = printWindow.document;
+
+  printDocument.open();
+  printDocument.write(`
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Resume</title>
+      </head>
+      <body></body>
+    </html>
+  `);
+
+  const stylesheetPromises: Promise<void>[] = [];
+
+  // Copy the application's stylesheets so Tailwind styling remains intact.
+  Array.from(document.head.children).forEach((element) => {
+    if (element.tagName === "LINK") {
+      const original = element as HTMLLinkElement;
+
+      if (original.rel !== "stylesheet") return;
+
+      const link = printDocument.createElement("link");
+      link.rel = "stylesheet";
+      link.href = original.href;
+
+      stylesheetPromises.push(
+        new Promise((resolve) => {
+          link.onload = () => resolve();
+          link.onerror = () => resolve();
+        })
+      );
+
+      printDocument.head.appendChild(link);
+    } else if (element.tagName === "STYLE") {
+      printDocument.head.appendChild(element.cloneNode(true));
+    }
+  });
+
+  // Print-specific styling.
+  const printStyles = printDocument.createElement("style");
+
+  printStyles.textContent = `
+    @page {
+      size: A4;
+      margin: 14mm;
+    }
+
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: white;
+      color: #0f172a;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      width: 100%;
+    }
+
+    .resume-print-root {
+      width: 100%;
+      min-height: 0 !important;
+      overflow: visible !important;
+      background: white;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    @media print {
+      body {
+        margin: 0;
+      }
+    }
+  `;
+
+  printDocument.head.appendChild(printStyles);
+
+  // Only the resume content is transferred.
+  const resume = resumeContentRef.current.cloneNode(true) as HTMLDivElement;
+  resume.classList.add("resume-print-root");
+
+  printDocument.body.appendChild(resume);
+
+  printWindow.onafterprint = () => {
+    printWindow.close();
+  };
+
+  printDocument.close();
+
+  // Wait for copied stylesheets before opening the print dialog.
+  await Promise.all(stylesheetPromises);
+
+  printWindow.focus();
+  printWindow.print();
+};
 
   // Load saved draft
   useEffect(() => {
@@ -443,14 +561,15 @@ export default function AIResumeAssistant() {
 
     <button
       type="button"
-      onClick={() => window.print()}
+      onClick={exportResumePDF}
       className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-violet-500"
     >
       Save as PDF
     </button>
   </div>
 </div>
-        <div className="min-h-[650px] space-y-5 bg-white text-[11px] leading-relaxed">
+    <div ref={resumeContentRef}
+        className="resume-print-root min-h-[650px] space-y-5 bg-white text-[11px] leading-relaxed">
           <header className="border-b-2 border-slate-800 pb-4 text-center">
             <h1 className="break-words text-2xl font-bold uppercase tracking-wide text-slate-900">
               {resume.fullName || "YOUR NAME"}
