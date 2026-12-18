@@ -97,6 +97,24 @@ export const tools: ToolDefinition[] = [
   },
 
   // AI & Research
+
+  {
+  slug: "ai-resume-assistant",
+  name: "AI Resume Assistant",
+  description: "Build professional resumes with AI-powered writing assistance and career-focused suggestions.",
+  category: "AI & Research",
+  tags: [
+    "resume",
+    "cv",
+    "career",
+    "ai",
+    "ats",
+    "job",
+    "professional"
+  ],
+  status: "ready",
+  },
+
   {
     slug: "prompt-playground",
     name: "Prompt Playground",
