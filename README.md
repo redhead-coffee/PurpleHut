@@ -99,7 +99,7 @@ The goal is to balance performance, accessibility, privacy, and maintainability.
 ### 1. Clone the repository
 
 ```bash
-git clone <YOUR_PRIVATE_REPOSITORY_URL>
+git clone https://github.com/redhead-coffee/PurpleHut.git
 cd PurpleHut
 ```
 
