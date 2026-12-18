@@ -5,6 +5,7 @@ import Link from "next/link";
 import Papa from "papaparse";
 import PDFMerger from "@/components/tools/pdf/pdf-merger";
 import ImageToPDF from "@/components/tools/documents/image-to-pdf";
+import AIResumeAssistant from "@/components/tools/ai/ai-resume-assistant";
 import { ArrowLeft, Copy, Download, FileUp, Sparkles, WandSparkles } from "lucide-react";
 import { tools } from "@/lib/tools";
 
@@ -88,6 +89,7 @@ export default function ToolWorkspace({ slug }: Props) {
   const isCsv = slug === "csv-analyzer";
   const isPdfMerger = slug === "pdf-tools";
   const isImageToPDF = slug === "image-to-pdf";
+  const isAIResumeAssistant = slug === "ai-resume-assistant";
   const placeholder: Record<string, string> = {
     "json-formatter": '{ "project": "PurpleHut", "version": 1 }',
     "base64": "Type or paste text here...",
@@ -115,7 +117,7 @@ return (
       <p className="mt-3 text-sm text-slate-400">{tool.description}</p>
     </div>
 
-    {!ready && !isPdfMerger && !isImageToPDF ? (
+    {!ready && !isPdfMerger && !isImageToPDF && !isAIResumeAssistant ? (
       <div className="rounded-2xl border border-violet-400/20 bg-violet-500/5 p-8">
         <Sparkles className="mb-3 text-violet-300" />
         <h2 className="font-semibold">Coming in a future module</h2>
@@ -126,10 +128,12 @@ return (
       </div>
     ) : isPdfMerger ? (
       <PDFMerger />
-      ) : isImageToPDF ? (
+    ) : isImageToPDF ? (
       <ImageToPDF />
+    ) : isAIResumeAssistant ? (
+      <AIResumeAssistant />
     ) : (
-      <div className="grid gap-5 lg:grid-cols-2">
+  <div className="grid gap-5 lg:grid-cols-2">
         <section className="rounded-2xl border border-white/10 bg-white/[.025] p-5">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-sm font-semibold">Input</h2>
