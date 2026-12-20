@@ -11,6 +11,7 @@ import {
   FolderKanban,
   Award,
   Wrench,
+  Sparkles,
 } from "lucide-react";
 
 type Education = {
@@ -59,6 +60,26 @@ type ResumeData = {
 };
 type ResumeTemplate = "professional" | "modern" | "executive";
 
+type AIAction =
+  | "generate_summary"
+  | "improve_summary"
+  | "improve_project"
+  | "improve_experience"
+  | "suggest_skills";
+
+type AITarget =
+  | { type: "summary" }
+  | { type: "skills" }
+  | { type: "project"; itemId: number }
+  | { type: "experience"; itemId: number };
+
+type AISuggestion = {
+  target: AITarget;
+  action: AIAction;
+  content: string;
+  suggestion: string;
+};
+
 const initialData: ResumeData = {
   fullName: "",
   email: "",
@@ -86,6 +107,11 @@ export default function AIResumeAssistant() {
   const [loaded, setLoaded] = useState(false);
   const resumeContentRef = useRef<HTMLDivElement>(null);
   const [template, setTemplate] = useState<ResumeTemplate>("professional");
+
+  const [aiLoadingTarget, setAiLoadingTarget] = useState<string | null>(null);
+  const [aiError, setAiError] = useState("");
+  const [aiErrorTarget, setAiErrorTarget] = useState<string | null>(null);
+  const [aiSuggestion, setAiSuggestion] = useState<AISuggestion | null>(null);
 
 const exportResumePDF = async () => {
   if (!resumeContentRef.current) return;
@@ -333,6 +359,220 @@ const exportResumePDF = async () => {
     }));
   };
 
+    const getAITargetKey = (target: AITarget) => {
+    return target.type === "project" || target.type === "experience"
+      ? `${target.type}-${target.itemId}`
+      : target.type;
+  };
+
+  const requestAI = async (
+    action: AIAction,
+    target: AITarget,
+    content: string
+  ) => {
+    const targetKey = getAITargetKey(target);
+
+    setAiLoadingTarget(targetKey);
+    setAiError("");
+    setAiErrorTarget(null);
+    setAiSuggestion(null);
+
+    const resumeContext = {
+      skills: resume.skills,
+      education: resume.education.map(
+        ({ institution, degree, year, details }) => ({
+          institution,
+          degree,
+          year,
+          details,
+        })
+      ),
+      projects: resume.projects.map(
+        ({ name, description, technologies }) => ({
+          name,
+          description,
+          technologies,
+        })
+      ),
+      experience: resume.experience.map(
+        ({ company, role, duration, description }) => ({
+          company,
+          role,
+          duration,
+          description,
+        })
+      ),
+      certifications: resume.certifications.map(
+        ({ name, issuer, year }) => ({
+          name,
+          issuer,
+          year,
+        })
+      ),
+    };
+
+    try {
+      const apiBase =
+        process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+
+      const response = await fetch(
+        `${apiBase}/api/ai/resume-assistant`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            action,
+            content,
+            resume_context: JSON.stringify(resumeContext),
+            target_role: "",
+            tone: "professional",
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.detail || "Unable to generate AI suggestions."
+        );
+      }
+
+      if (!data.suggestion) {
+        throw new Error("The AI returned an empty suggestion.");
+      }
+
+      setAiSuggestion({
+        target,
+        action,
+        content,
+        suggestion: data.suggestion,
+      });
+    } catch (error) {
+      setAiError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again."
+      );
+
+      setAiErrorTarget(targetKey);
+    } finally {
+      setAiLoadingTarget(null);
+    }
+  };
+
+  const applyAISuggestion = () => {
+    if (!aiSuggestion) return;
+
+    const { target, suggestion } = aiSuggestion;
+
+    if (target.type === "summary") {
+      update("summary", suggestion);
+    } else if (target.type === "skills") {
+      update("skills", suggestion);
+    } else if (target.type === "project") {
+      updateItem(
+        "projects",
+        target.itemId,
+        "description",
+        suggestion
+      );
+    } else if (target.type === "experience") {
+      updateItem(
+        "experience",
+        target.itemId,
+        "description",
+        suggestion
+      );
+    }
+
+    setAiSuggestion(null);
+    setAiError("");
+  };
+
+  const renderAIControls = (
+    target: AITarget,
+    action: AIAction,
+    content: string,
+    label: string
+  ) => {
+    const targetKey = getAITargetKey(target);
+
+    const isLoading = aiLoadingTarget === targetKey;
+
+    const isPending =
+      aiSuggestion !== null &&
+      getAITargetKey(aiSuggestion.target) === targetKey;
+
+    return (
+      <div className="mt-3 space-y-3 print:hidden">
+        <button
+          type="button"
+          disabled={aiLoadingTarget !== null}
+          onClick={() => requestAI(action, target, content)}
+          className="inline-flex items-center gap-2 rounded-lg border border-violet-400/25 bg-violet-500/10 px-3 py-2 text-xs font-medium text-violet-300 transition hover:bg-violet-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Sparkles size={14} />
+          {isLoading ? "Generating..." : label}
+        </button>
+
+        {aiErrorTarget === targetKey && (
+          <p className="text-xs text-red-400">
+            {aiError}
+          </p>
+        )}
+
+        {isPending && aiSuggestion && (
+          <div className="space-y-3 rounded-xl border border-violet-400/20 bg-violet-500/[.05] p-4">
+            <div className="flex items-center gap-2 text-xs font-semibold text-violet-300">
+              <Sparkles size={14} />
+              AI Suggestion
+            </div>
+
+            <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-300">
+              {aiSuggestion.suggestion}
+            </p>
+
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={applyAISuggestion}
+                className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-violet-500"
+              >
+                Apply
+              </button>
+
+              <button
+                type="button"
+                disabled={aiLoadingTarget !== null}
+                onClick={() =>
+                  requestAI(
+                    aiSuggestion.action,
+                    aiSuggestion.target,
+                    aiSuggestion.content
+                  )
+                }
+                className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 transition hover:bg-white/5 disabled:opacity-50"
+              >
+                Regenerate
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAiSuggestion(null)}
+                className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-400 transition hover:bg-white/5"
+              >
+                Discard
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   const SectionTitle = ({
     icon: Icon,
     title,
@@ -447,7 +687,14 @@ const activeStyle = templateStyles[template];
             placeholder="Write a brief professional introduction..."
             value={resume.summary}
             onChange={(e) => update("summary", e.target.value)}
-          />
+            />
+            {renderAIControls(
+              { type: "summary" },
+              resume.summary.trim() ? "improve_summary" : "generate_summary",
+              resume.summary,
+              resume.summary.trim() ? "Improve with AI" : "Generate with AI"
+            )}
+          
         </section>
 
         {/* Education */}
@@ -493,6 +740,11 @@ const activeStyle = templateStyles[template];
           <p className="mt-2 text-xs text-slate-600">
             Separate skills using commas.
           </p>
+          {renderAIControls(
+          { type: "skills" },
+          "suggest_skills",
+          resume.skills,
+          "Suggest skills with AI")}
         </section>
 
         {/* Projects */}
@@ -512,6 +764,12 @@ const activeStyle = templateStyles[template];
               </div>
               <input className={inputClass} placeholder="Project name" value={item.name} onChange={(e) => updateItem("projects", item.id, "name", e.target.value)} />
               <textarea className={inputClass} placeholder="Describe your contribution and results..." value={item.description} onChange={(e) => updateItem("projects", item.id, "description", e.target.value)} />
+              {renderAIControls(
+              { type: "project", itemId: item.id },
+              "improve_project",
+              `Project: ${item.name}\nDescription: ${item.description}\nTechnologies: ${item.technologies}`,
+              "Improve description with AI"
+              )}
               <input className={inputClass} placeholder="Technologies used" value={item.technologies} onChange={(e) => updateItem("projects", item.id, "technologies", e.target.value)} />
             </div>
           ))}
@@ -540,6 +798,12 @@ const activeStyle = templateStyles[template];
                 <input className={inputClass} placeholder="Duration" value={item.duration} onChange={(e) => updateItem("experience", item.id, "duration", e.target.value)} />
               </div>
               <textarea className={inputClass} placeholder="Responsibilities and achievements..." value={item.description} onChange={(e) => updateItem("experience", item.id, "description", e.target.value)} />
+                {renderAIControls(
+                { type: "experience", itemId: item.id },
+                "improve_experience",
+                `Company: ${item.company}\nRole: ${item.role}\nDuration: ${item.duration}\nDescription: ${item.description}`,
+                "Improve description with AI"
+                )}
             </div>
           ))}
 
@@ -635,11 +899,8 @@ const activeStyle = templateStyles[template];
         </div>
 
         <div
-          ref={resumeContentRef}
+        ref={resumeContentRef}
           className={`resume-print-root min-h-[650px] space-y-5 bg-white text-[11px] leading-relaxed ${activeStyle.content}`}>
-
-    <div ref={resumeContentRef}
-        className={`resume-print-root min-h-[650px] space-y-5 bg-white text-[11px] leading-relaxed ${activeStyle.content}`}>
           <header className={activeStyle.header}>
             <h1 className={`break-words ${activeStyle.name}`}>
               {resume.fullName || "YOUR NAME"}
@@ -791,7 +1052,6 @@ const activeStyle = templateStyles[template];
                 Your resume preview will appear here as you add information.
               </p>
             )}
-                </div>
       </div>
 
       <p className="mt-5 border-t border-slate-200 pt-3 text-center text-[10px] text-slate-400 print:hidden">

@@ -27,6 +27,7 @@ app = FastAPI(
     version="0.1.0"
 )
 
+
 logger = logging.getLogger(__name__)
 
 MAX_FILE_SIZE = 25 * 1024 * 1024
@@ -45,6 +46,7 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:3000",
         "http://127.0.0.1:3000",
+        "http://192.168.248.1:3000",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -214,12 +216,18 @@ Generate the requested output.
 
         result = response.json()
 
-        suggestion = (
-            result.get("choices", [{}])[0]
-            .get("message", {})
-            .get("content", "")
-        )
+        choice = (result.get("choices") or [{}])[0]
+        message = choice.get("message") or {}
 
+        suggestion = message.get("content") or ""
+
+        logger.warning(
+            "OpenRouter response diagnostics: model=%s, finish_reason=%s, message_keys=%s, reasoning_present=%s",
+            result.get("model"),
+            choice.get("finish_reason"),
+            list(message.keys()),
+            bool(message.get("reasoning"))
+        )
         if not isinstance(suggestion, str) or not suggestion.strip():
             raise HTTPException(
                 status_code=502,
