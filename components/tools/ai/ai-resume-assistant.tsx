@@ -57,6 +57,7 @@ type ResumeData = {
   experience: Experience[];
   certifications: Certification[];
 };
+type ResumeTemplate = "professional" | "modern" | "executive";
 
 const initialData: ResumeData = {
   fullName: "",
@@ -84,6 +85,7 @@ export default function AIResumeAssistant() {
   const [saved, setSaved] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const resumeContentRef = useRef<HTMLDivElement>(null);
+  const [template, setTemplate] = useState<ResumeTemplate>("professional");
 
 const exportResumePDF = async () => {
   if (!resumeContentRef.current) return;
@@ -202,21 +204,34 @@ const exportResumePDF = async () => {
   printWindow.print();
 };
 
-  // Load saved draft
+   // Load saved resume and template
   useEffect(() => {
     try {
       const stored = localStorage.getItem("purplehut-resume-draft");
+
       if (stored) {
         setResume({ ...initialData, ...JSON.parse(stored) });
       }
     } catch {
       localStorage.removeItem("purplehut-resume-draft");
-    } finally {
-      setLoaded(true);
     }
+
+    const savedTemplate = localStorage.getItem(
+      "purplehut-resume-template"
+    );
+
+    if (
+      savedTemplate === "professional" ||
+      savedTemplate === "modern" ||
+      savedTemplate === "executive"
+    ) {
+      setTemplate(savedTemplate);
+    }
+
+    setLoaded(true);
   }, []);
 
-  // Autosave only after the initial load
+  // Autosave resume
   useEffect(() => {
     if (!loaded) return;
 
@@ -227,11 +242,19 @@ const exportResumePDF = async () => {
         "purplehut-resume-draft",
         JSON.stringify(resume)
       );
+
       setSaved(true);
     }, 500);
 
     return () => clearTimeout(timer);
   }, [resume, loaded]);
+
+  // Save selected template
+  useEffect(() => {
+    if (!loaded) return;
+
+    localStorage.setItem("purplehut-resume-template", template);
+  }, [template, loaded]);
 
   const update = (field: keyof ResumeData, value: string) => {
     setResume((previous) => ({
@@ -345,6 +368,33 @@ const exportResumePDF = async () => {
       <Plus size={14} /> {label}
     </button>
   );
+  const templateStyles = {
+  professional: {
+    content: "font-sans",
+    header: "border-b-2 border-slate-800 pb-4 text-center",
+    name: "text-2xl font-bold uppercase tracking-wide text-slate-900",
+    heading:
+      "mb-2 border-b border-slate-300 pb-1 text-xs font-bold uppercase tracking-wider text-slate-900",
+  },
+
+  modern: {
+    content: "font-sans",
+    header: "border-l-4 border-violet-600 pb-4 pl-4 text-left",
+    name: "text-3xl font-bold tracking-tight text-slate-900",
+    heading:
+      "mb-2 border-b-2 border-violet-500 pb-1 text-xs font-bold uppercase tracking-wider text-violet-800",
+  },
+
+  executive: {
+    content: "font-serif",
+    header: "border-b-4 border-slate-800 pb-5 text-center",
+    name: "text-3xl font-bold tracking-wide text-slate-950",
+    heading:
+      "mb-2 border-b border-slate-500 pb-1 text-xs font-bold uppercase tracking-widest text-slate-900",
+  },
+};
+
+const activeStyle = templateStyles[template];
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.85fr)] print:block">
@@ -543,35 +593,55 @@ const exportResumePDF = async () => {
       </div>
 
       {/* Live resume preview */}
-      <section className="overflow-hidden rounded-xl border border-white/10 bg-white p-6 text-slate-900 shadow-xl lg:sticky lg:top-5 print:static print:w-full print:border-0 print:p-0 print:shadow-none">
+            {/* Live resume preview */}
+      <section className="min-w-0">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 print:hidden">
-  <div>
-    <h2 className="text-sm font-semibold text-slate-900">
-      Live Resume Preview
-    </h2>
-    <p className="mt-1 text-xs text-slate-500">
-      Updates automatically as you edit.
-    </p>
-  </div>
+          <div>
+            <h2 className="text-sm font-semibold text-slate-900">
+              Live Resume Preview
+            </h2>
 
-  <div className="flex items-center gap-2">
-    <span className="rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-medium text-emerald-700">
-      LIVE
-    </span>
+            <p className="mt-1 text-xs text-slate-500">
+              Updates automatically as you edit.
+            </p>
+          </div>
 
-    <button
-      type="button"
-      onClick={exportResumePDF}
-      className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-violet-500"
-    >
-      Save as PDF
-    </button>
-  </div>
-</div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-medium text-emerald-700">
+              LIVE
+            </span>
+
+            <select
+              value={template}
+              onChange={(e) =>
+                setTemplate(e.target.value as ResumeTemplate)
+              }
+              className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-violet-400"
+              aria-label="Choose resume template"
+            >
+              <option value="professional">Professional</option>
+              <option value="modern">Modern</option>
+              <option value="executive">Executive</option>
+            </select>
+
+            <button
+              type="button"
+              onClick={exportResumePDF}
+              className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-violet-500"
+            >
+              Save as PDF
+            </button>
+          </div>
+        </div>
+
+        <div
+          ref={resumeContentRef}
+          className={`resume-print-root min-h-[650px] space-y-5 bg-white text-[11px] leading-relaxed ${activeStyle.content}`}>
+
     <div ref={resumeContentRef}
-        className="resume-print-root min-h-[650px] space-y-5 bg-white text-[11px] leading-relaxed">
-          <header className="border-b-2 border-slate-800 pb-4 text-center">
-            <h1 className="break-words text-2xl font-bold uppercase tracking-wide text-slate-900">
+        className={`resume-print-root min-h-[650px] space-y-5 bg-white text-[11px] leading-relaxed ${activeStyle.content}`}>
+          <header className={activeStyle.header}>
+            <h1 className={`break-words ${activeStyle.name}`}>
               {resume.fullName || "YOUR NAME"}
             </h1>
 
@@ -597,7 +667,7 @@ const exportResumePDF = async () => {
 
           {resume.summary.trim() && (
             <section>
-              <h3 className="mb-2 border-b border-slate-300 pb-1 text-xs font-bold uppercase tracking-wider">
+              <h3 className={activeStyle.heading}>
                 Professional Summary
               </h3>
               <p className="whitespace-pre-wrap text-slate-700">
@@ -608,7 +678,7 @@ const exportResumePDF = async () => {
 
           {resume.experience.some((item) => item.company || item.role || item.description) && (
             <section>
-              <h3 className="mb-2 border-b border-slate-300 pb-1 text-xs font-bold uppercase tracking-wider">
+              <h3 className={activeStyle.heading}>
                 Work Experience
               </h3>
               {resume.experience.map((item) => (
@@ -632,7 +702,7 @@ const exportResumePDF = async () => {
 
           {resume.projects.some((item) => item.name || item.description) && (
             <section>
-              <h3 className="mb-2 border-b border-slate-300 pb-1 text-xs font-bold uppercase tracking-wider">
+              <h3 className={activeStyle.heading}>
                 Projects
               </h3>
               {resume.projects.map((item) => (
@@ -655,7 +725,7 @@ const exportResumePDF = async () => {
 
           {resume.education.some((item) => item.institution || item.degree) && (
             <section>
-              <h3 className="mb-2 border-b border-slate-300 pb-1 text-xs font-bold uppercase tracking-wider">
+              <h3 className={activeStyle.heading}>
                 Education
               </h3>
               {resume.education.map((item) => (
@@ -679,7 +749,7 @@ const exportResumePDF = async () => {
 
           {resume.skills.trim() && (
             <section>
-              <h3 className="mb-2 border-b border-slate-300 pb-1 text-xs font-bold uppercase tracking-wider">
+              <h3 className={activeStyle.heading}>
                 Skills
               </h3>
               <p className="whitespace-pre-wrap text-slate-700">
@@ -694,7 +764,7 @@ const exportResumePDF = async () => {
 
           {resume.certifications.some((item) => item.name || item.issuer) && (
             <section>
-              <h3 className="mb-2 border-b border-slate-300 pb-1 text-xs font-bold uppercase tracking-wider">
+              <h3 className={activeStyle.heading}>
                 Certifications
               </h3>
               {resume.certifications.map((item) => (
@@ -721,12 +791,13 @@ const exportResumePDF = async () => {
                 Your resume preview will appear here as you add information.
               </p>
             )}
-        </div>
+                </div>
+      </div>
 
-        <p className="mt-5 border-t border-slate-200 pt-3 text-center text-[10px] text-slate-400">
-          ATS-friendly single-column resume layout
-        </p>
-      </section>
-    </div>
+      <p className="mt-5 border-t border-slate-200 pt-3 text-center text-[10px] text-slate-400 print:hidden">
+        ATS-friendly single-column resume layout
+      </p>
+    </section>
+  </div>
   );
 }
